@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Sea - Command Center</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #0d1117; color: #c9d1d9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background-color: #161b22; border: 1px solid #30363d; border-radius: 15px; padding: 30px; width: 90%; max-width: 450px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { color: #58a6ff; margin-bottom: 10px; }
+        #mode-indicator { font-size: 12px; color: #8b949e; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .btn { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 15px; }
+        .btn-q { background-color: #8957e5; color: white; }
+        .btn-yes { background-color: #238636; color: white; }
+        .btn-no { background-color: #da3633; color: white; }
+        .btn-wait { background-color: #1f6feb; color: white; }
+        .btn-later { background-color: #6e7681; color: white; }
+        #status { margin-top: 20px; font-size: 13px; color: #8b949e; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 id="main-title">Dark Sea Command 🌊</h2>
+    <div id="mode-indicator">Detecting Access Mode...</div>
+    
+    <button class="btn btn-q" onclick="sendMessage('Are you there?')">Are you there?</button>
+    <button class="btn btn-yes" onclick="sendMessage('Yes, I am coming')">Yes, I am coming</button>
+    <button class="btn btn-no" onclick="sendMessage('No, I am busy')">No, I am busy</button>
+    <button class="btn btn-wait" onclick="sendMessage('OK, I am waiting for you')">OK, I am waiting for you</button>
+    <button class="btn btn-later" onclick="sendMessage('OK, let us meet later')">OK, let us meet later</button>
+
+    <div id="status">System Status: Online</div>
+</div>
+
+<script>
+    // --- Configuration ---
+    const PUBLIC_KEY = "55M-XRoAlmeCx9n4n"; 
+    const SERVICE_ID = "service_xfbgbra"; 
+    const TEMPLATE_ID = "template_pm2q8q2";
+    
+    const LEADER_EMAIL = "1great.ghost@gmail.com"; 
+    const FRIEND_EMAIL = "aa4385650@gmail.com"; 
+
+    (function() {
+        emailjs.init(PUBLIC_KEY);
+    })();
+
+    // تحديد الهوية من الرابط
+    const urlParams = new URLSearchParams(window.location.search);
+    const userRole = urlParams.get('user');
+
+    //  الواجهة
+    const modeInd = document.getElementById('mode-indicator');
+    if(userRole === "leader") {
+        modeInd.innerText = "Leader Mode Activated";
+        modeInd.style.color = "#58a6ff";
+    } else if(userRole === "friend") {
+        modeInd.innerText = "Member Mode Activated";
+        modeInd.style.color = "#238636";
+    } else {
+        modeInd.innerText = "Public Access - Read Only";
+    }
+
+    function sendMessage(msgContent) {
+        if (!userRole) {
+            alert("Access Denied: Please use your private link.");
+            return;
+        }
+
+        const statusDiv = document.getElementById('status');
+        statusDiv.innerText = "Transmitting...";
+
+        const emailParams = {
+            to_email: (userRole === "leader") ? FRIEND_EMAIL : LEADER_EMAIL,
+            from_name: (userRole === "leader") ? "Commander Ghost" : "Dark Sea Member",
+            message: msgContent,
+            reply_to: (userRole === "leader") ? LEADER_EMAIL : FRIEND_EMAIL
+        };
+
+        emailjs.send(SERVICE_ID, TEMPLATE_ID, emailParams)
+        .then(() => {
+            statusDiv.innerText = "✅ Message Sent Successfully!";
+            statusDiv.style.color = "#2ea043";
+        }, (err) => {
+            statusDiv.innerText = "❌ Error: Transmission Failed.";
+            statusDiv.style.color = "#f85149";
+        });
+    }
+</script>
+</body>
+</html>
